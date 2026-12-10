@@ -1,4 +1,4 @@
-"""Stage-A contract tests for fangyuan."""
+"""Stage-A contract tests for listing_compliance."""
 from __future__ import annotations
 
 import json
@@ -8,12 +8,12 @@ from typing import Any
 from fastapi.testclient import TestClient
 from typer.testing import CliRunner
 
-from fangyuan.domain.engine import CaseValidationError, build_draft, canonical_digest
-from fangyuan.iface.cli import app
-from fangyuan.iface.web import app as web_app
+from listing_compliance.domain.engine import CaseValidationError, build_draft, canonical_digest
+from listing_compliance.iface.cli import app
+from listing_compliance.iface.web import app as web_app
 
 ROOT = Path(__file__).resolve().parents[1]
-SAMPLE_PATH = ROOT / "examples" / "fangyuan-case.json"
+SAMPLE_PATH = ROOT / "examples" / "listing-compliance-case.json"
 runner = CliRunner()
 client = TestClient(web_app)
 
@@ -24,7 +24,7 @@ def sample() -> dict[str, Any]:
 
 def test_sample_is_synthetic_and_complete() -> None:
     case = sample()
-    assert case["case_id"] == "fangyuan-synthetic-001"
+    assert case["case_id"] == "listing-compliance-synthetic-001"
     assert case["facts"]["synthetic"] is True
     assert case["sources"]
 

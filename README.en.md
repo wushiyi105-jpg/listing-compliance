@@ -20,8 +20,8 @@ The model performs semantic judgement, evidence selection, attribution, routing,
 python -m venv .venv
 . .venv/bin/activate
 pip install -e ".[dev]"
-python -m fangyuan intake --input examples/fangyuan-case.json --out draft.json
-uvicorn fangyuan.iface.web:app --reload
+python -m listing_compliance intake --input examples/listing-compliance-case.json --out draft.json
+uvicorn listing_compliance.iface.web:app --reload
 ```
 
 ## Author

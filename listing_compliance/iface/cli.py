@@ -1,4 +1,4 @@
-"""Typer command line for fangyuan."""
+"""Typer command line for listing_compliance."""
 from __future__ import annotations
 
 import json
@@ -8,8 +8,8 @@ from typing import Annotated
 import typer
 from rich.console import Console
 
-from fangyuan import __version__
-from fangyuan.domain.engine import CaseValidationError, build_draft, load_case
+from listing_compliance import __version__
+from listing_compliance.domain.engine import CaseValidationError, build_draft, load_case
 
 app = typer.Typer(help="房源合规：中介房源描述工具")
 console = Console()
@@ -36,8 +36,8 @@ def intake(
 @app.command()
 def doctor() -> None:
     """Report package and sample availability."""
-    sample = Path(__file__).resolve().parents[2] / "examples" / "fangyuan-case.json"
-    console.print(f"package=fangyuan version={__version__}")
+    sample = Path(__file__).resolve().parents[2] / "examples" / "listing-compliance-case.json"
+    console.print(f"package=listing_compliance version={__version__}")
     console.print(f"sample={'ok' if sample.exists() else 'missing'} path={sample}")
     if not sample.exists():
         raise typer.Exit(1)

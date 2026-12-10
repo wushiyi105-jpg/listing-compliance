@@ -3,7 +3,7 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
-name = "fangyuan"
+name = "listing_compliance"
 version = "0.1.0"
 description = "房源合规：中介房源描述工具"
 readme = "README.md"
@@ -26,10 +26,10 @@ dev = [
 ]
 
 [project.scripts]
-fangyuan = "fangyuan.iface.cli:app"
+listing_compliance = "listing_compliance.iface.cli:app"
 
 [tool.hatch.build.targets.wheel]
-packages = ["fangyuan"]
+packages = ["listing_compliance"]
 
 [tool.ruff]
 line-length = 100
@@ -39,4 +39,4 @@ target-version = "py310"
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["fangyuan"]
+known-first-party = ["listing_compliance"]
