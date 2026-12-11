@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ row.report_id }} · 房源描述修订对照</title>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+           background: #f5f7fb; color: #172033; }
+    main { max-width: 1080px; margin: 0 auto; padding: 40px 20px 64px; }
+    .card { background: #fff; border: 1px solid #dbe2ef; border-radius: 18px;
+            padding: 26px; box-shadow: 0 12px 32px rgba(24, 39, 75, .06); }
+    .tag { display: inline-block; background: #eef4ff; color: #2456b6; border-radius: 999px;
+           padding: 5px 11px; font-size: 12px; }
+    h1 { margin: 14px 0 6px; font-size: 26px; }
+    h2 { font-size: 19px; margin: 26px 0 10px; }
+    h3 { font-size: 16px; margin: 18px 0 6px; }
+    p, li { line-height: 1.7; color: #46536a; }
+    code { background: #f2f4f8; padding: 2px 6px; border-radius: 6px; }
+    .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+    .kpi { background: #f8faff; border: 1px solid #e3eaf8; border-radius: 12px; padding: 12px; }
+    .kpi strong { display: block; font-size: 20px; margin-top: 6px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid #e8edf5; vertical-align: top; }
+    th { color: #5b6884; font-weight: 600; }
+    .ok { color: #1a7f3c; }
+    .bad { color: #a52121; }
+    pre { background: #f7f9fc; border: 1px solid #e8edf5; border-radius: 12px;
+          padding: 16px; white-space: pre-wrap; line-height: 1.65; font-size: 13px; }
+  </style>
+</head>
+<body>
+<main>
+  <section class="card">
+    <span class="tag">{{ row.status }} · v{{ row.version }}</span>
+    <h1>{{ row.report_id }} · 房源描述修订对照</h1>
+    <p>{{ diff }}</p>
+    <div class="kpis">
+      <div class="kpi">条目<strong>{{ row.item_count }}</strong></div>
+      <div class="kpi">阻断<strong>{{ row.blocking }}</strong></div>
+      <div class="kpi">门禁<strong>{{ gates }}</strong></div>
+      <div class="kpi">折算面积<strong>{{ row.facts.listing.area_sqm }}</strong></div>
+      <div class="kpi">合规等级<strong>{{ row.facts.level.code }}</strong></div>
+    </div>
+
+    <h2>房源与合规等级</h2>
+    <p>
+      {{ row.facts.listing.listing_id }} / {{ row.facts.listing.district }} {{ row.facts.listing.community }} /
+      {{ row.facts.listing.layout }} / 登记 {{ row.facts.listing.area_value }} {{ row.facts.listing.area_unit }}
+      折算 {{ row.facts.listing.area_sqm }} 平方米；合规等级
+      <strong>{{ row.facts.level.code }} {{ row.facts.level.label }}</strong>，处理建议
+      <strong>{{ row.facts.verdict }}</strong>。
+    </p>
+
+    <h2>待修订条目（程序给定）</h2>
+    <table>
+      <thead><tr><th>条目</th><th>类型</th><th>严重度</th><th>规则</th><th>原文片段</th></tr></thead>
+      <tbody>
+      {% for item in row.facts['items'] %}
+        <tr>
+          <td><code>{{ item.item_id }}</code></td>
+          <td>{{ item.kind_label }}</td>
+          <td>{{ item.severity }}</td>
+          <td>{{ item.rule }}</td>
+          <td>{{ item.before }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+
+    <h2>重写后的房源描述（模型）</h2>
+    <p>{{ row.payload.description }}</p>
+
+    <h2>修订对照</h2>
+    {% for item in row.payload.revisions %}
+      <h3>条目 {{ loop.index }} · {{ item.item_id }}</h3>
+      <p>原文：{{ item.before }}</p>
+      <p>改写：{{ item.after }}</p>
+      <p>规则：{{ item.rule }}</p>
+      <p>说明：{{ item.note }}</p>
+    {% endfor %}
+
+    <h2>发布前核对动作</h2>
+    <ul>
+      {% for item in row.payload.checks %}<li>{{ item }}</li>{% endfor %}
+    </ul>
+
+    <h2>风险与合规提示</h2>
+    <ul>
+      {% for item in row.payload.risks %}<li>{{ item }}</li>{% endfor %}
+    </ul>
+
+    <h2>程序摘要</h2>
+    <p>{{ row.payload.summary }}</p>
+
+    <h2>{{ gates }} 项门禁明细</h2>
+    <table>
+      <thead><tr><th>编号</th><th>检查</th><th>结果</th><th>说明</th></tr></thead>
+      <tbody>
+      {% for item in row.marks.checks %}
+        <tr>
+          <td>{{ item.id }}</td>
+          <td>{{ item.title }}</td>
+          <td class="{{ 'ok' if item.passed else 'bad' }}">{{ '通过' if item.passed else '未过' }}</td>
+          <td>{{ item.detail }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+
+    <h2>来源与摘要</h2>
+    <ul>
+      {% for source in row.sources %}<li>{{ source.name }}（{{ source.version }}）</li>{% endfor %}
+    </ul>
+    <p>输入摘要 <code>{{ row.input_sha256[:16] }}</code>，成稿摘要 <code>{{ row.proof[:16] }}</code>。</p>
+
+    <h2>Markdown 成稿</h2>
+    <pre>{{ row.markdown }}</pre>
+  </section>
+</main>
+</body>
+</html>

@@ -10,10 +10,17 @@
 
 ## 工程入口
 
-- CLI：`python -m listing_compliance intake --input examples/listing-compliance-case.json`
+- CLI：`python -m listing_compliance run --input examples/listing-compliance-case.json`
 - Web：`uvicorn listing_compliance.iface.web:app`
 - 测试：`pytest -q`
 - 静态检查：`ruff check .`
+- 合成证据：`python scripts/synthetic_evidence.py`
+
+## 关键约定
+
+- `report_id` 前缀 `LC-`；门禁常量 `listing_compliance.domain.spec.CHECK_IDS`（20 项）是唯一来源，CLI/Web/模板/CI 都从它取值。
+- 面积、租金、单位折算、A/B/C 等级只在 `facts.py` 计算；模型只能照抄。
+- 改稿走 `apply_edits`（重跑门禁、升版本、新 `report_id`），确认后锁定。
 
 ## 硬约束
 

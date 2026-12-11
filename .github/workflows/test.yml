@@ -15,10 +15,16 @@ jobs:
       matrix:
         python-version: ["3.10", "3.12"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Show versions
+        run: |
+          python -V
+          python -m pip -V
       - name: Install
         run: |
           python -m pip install --upgrade pip
@@ -34,3 +40,58 @@ jobs:
           name: junit-${{ matrix.python-version }}
           path: junit.xml
           if-no-files-found: warn
+      - name: Synthetic HTTP evidence
+        env:
+          LISTING_COMPLIANCE_SYNTHETIC_EVIDENCE: evidence/synthetic-http-evidence.json
+        run: python scripts/synthetic_evidence.py
+      - name: Verify evidence
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("evidence/synthetic-http-evidence.json")
+          data = json.loads(path.read_text(encoding="utf-8"))
+          assert data["synthetic"] is True
+          assert data["model_run_status"] == "model_validated"
+          assert data["http_requests"] == 1
+          assert data["gate_passed"] is True
+          assert data["gate_checks"] == 20
+          assert data["gate_failed"] == []
+          assert data["counts"]["items"] == 7
+          assert data["counts"]["blocking"] == 4
+          assert data["counts"]["reminders"] == 3
+          assert data["counts"]["banned_hits"] == 3
+          assert data["counts"]["missing_fields"] == 2
+          assert data["counts"]["unit_issues"] == 1
+          assert data["counts"]["mismatches"] == 1
+          assert data["level"]["code"] == "C"
+          assert data["area_sqm"] == 89.2
+          assert data["area_unit"] == "平方英尺"
+          assert data["rent_monthly"] == 4200
+          assert data["item_ids"] == [
+              "BW-01",
+              "BW-02",
+              "BW-03",
+              "MR-01",
+              "MR-02",
+              "UN-01",
+              "FM-01",
+          ]
+          assert data["report_id"].startswith("LC-")
+          assert 150 <= data["summary_length"] <= 450
+          assert 200 <= data["description_length"] <= 800
+          assert data["revisions"] == 7
+          assert data["sheet_bytes"] > 3000
+          print("evidence ok", data["report_id"], data["sheet_bytes"])
+          PY
+      - name: Upload synthetic evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-evidence-${{ matrix.python-version }}
+          path: evidence/synthetic-http-evidence.json
+          if-no-files-found: error
+      - name: Summary
+        run: |
+          echo "python=${{ matrix.python-version }}"
+          ls -l evidence
