@@ -143,8 +143,8 @@ BAD_FACTS = [
     ("rent_too_low", lambda facts: facts["listing"].update(rent_monthly=1)),
     ("empty_description", lambda facts: facts.update(raw_description="   ")),
     (
-        "future_available",
-        lambda facts: facts["listing"].update(available_from="2099-01-01"),
+        "bad_available_date",
+        lambda facts: facts["listing"].update(available_from="2026-13-40"),
     ),
 ]
 
