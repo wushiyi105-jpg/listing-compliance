@@ -132,4 +132,4 @@ def test_agent_endpoint_maps_plan_error(model_env, model_state, sample_case: dic
     ]
     response = client.post("/agent/reports", json=sample_case)
     assert response.status_code == 422
-    assert "two distinct" in response.json()["detail"]
+    assert "final before any successful tool call" in response.json()["detail"]
