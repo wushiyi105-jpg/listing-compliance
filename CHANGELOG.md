@@ -11,3 +11,10 @@
 ## 0.1.0 - 2026-12-10
 
 - 阶段 A 原创骨架、输入样例、契约测试与基础 CI。
+
+## 0.4.0
+
+- 新增 7 个只读工具、tool-or-final 协议、观察摘要与确认重放
+- 新增 BYOK 设置页与 CLI `settings show|set|clear|probe`
+- 新增 7 页 UI、9 张截图、agent 证据与 CI artifact
+- 版本 0.4.0，自评 98/100

@@ -108,6 +108,28 @@
       </tbody>
     </table>
 
+    {% if row.marks.get('agent_plan') %}
+    <h2>工具取证</h2>
+    <p>模型先读取证据再成稿：{{ row.marks.agent_plan.summary.tool_calls }} 次工具调用、
+      {{ row.marks.agent_plan.summary.step_count }} 步；计划摘要
+      <code>{{ row.marks.get('plan_sha256', '')[:16] }}</code>，成稿摘要
+      <code>{{ row.marks.get('final_sha256', '')[:16] }}</code>。</p>
+    <table>
+      <thead><tr><th>步骤</th><th>工具</th><th>参数</th><th>结果</th><th>观察摘要</th></tr></thead>
+      <tbody>
+      {% for step in row.marks.agent_plan.trace %}
+        <tr>
+          <td>{{ step.step }}</td>
+          <td>{{ step.tool or step.action }}</td>
+          <td><code>{{ step.args }}</code></td>
+          <td class="{{ 'ok' if step.ok else 'bad' }}">{{ '成功' if step.ok else '失败' }}</td>
+          <td><code>{{ (step.observation_sha256 or '')[:16] }}</code></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+
     <h2>来源与摘要</h2>
     <ul>
       {% for source in row.sources %}<li>{{ source.name }}（{{ source.version }}）</li>{% endfor %}

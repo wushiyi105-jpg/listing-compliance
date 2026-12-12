@@ -9,7 +9,8 @@ import typer
 from rich.console import Console
 
 from listing_compliance import __version__
-from listing_compliance.domain import spec
+from listing_compliance.domain import ai_settings, spec
+from listing_compliance.domain.agent import confirm_agent, run_agent_report
 from listing_compliance.domain.engine import (
     CaseValidationError,
     ConfirmedVersionError,
@@ -30,6 +31,7 @@ from listing_compliance.domain.model import (
     ModelOutputError,
     ModelTimeout,
 )
+from listing_compliance.domain.plan import PlanError
 from listing_compliance.domain.store import SheetStore
 
 app = typer.Typer(help="房源合规：中介房源描述工具")
@@ -166,3 +168,69 @@ def doctor() -> None:
 
 if __name__ == "__main__":
     app()
+
+@app.command()
+def agent(
+    input_path: Annotated[Path, typer.Option("--input", "-i", exists=True, dir_okay=False)],
+    db: Annotated[Path | None, typer.Option("--db", dir_okay=False)] = None,
+) -> None:
+    """Let the runtime model read evidence via tools, then write and gate the sheet."""
+    store = SheetStore(db)
+    try:
+        case = load_case(input_path)
+        record = run_agent_report(case, store=store)
+    except (CaseValidationError, FactsError, PlanError) as exc:
+        _fail(f"输入或计划无效：{exc}", 2)
+    except ModelConfigError as exc:
+        _fail(f"模型未配置：{exc}", 3)
+    except (ModelTimeout, ModelHTTPError, ModelOutputError) as exc:
+        _fail(f"模型调用失败：{exc}", 3)
+    plan = record.get("agent_plan") or {}
+    console.print(f"门禁 {record['marks']['checks_count']} 项全部通过")
+    console.print(
+        f"修订对照完成：{record['report_id']} 步骤 {plan.get('summary', {}).get('step_count', 0)} "
+        f"工具 {plan.get('summary', {}).get('tool_calls', 0)}"
+    )
+
+
+settings_app = typer.Typer(help="BYOK 模型设置")
+
+
+@settings_app.command("show")
+def settings_show() -> None:
+    console.print(json.dumps(ai_settings.settings_view(), ensure_ascii=False, indent=2))
+
+
+@settings_app.command("set")
+def settings_set(
+    base_url: Annotated[str, typer.Option("--base-url")],
+    model: Annotated[str, typer.Option("--model")],
+    api_key: Annotated[str, typer.Option("--api-key")] = "",
+) -> None:
+    view = ai_settings.save_settings(base_url, model, api_key or None)
+    console.print(json.dumps(view, ensure_ascii=False, indent=2))
+
+
+@settings_app.command("clear")
+def settings_clear() -> None:
+    console.print(json.dumps(ai_settings.clear_key(), ensure_ascii=False, indent=2))
+
+
+@settings_app.command("probe")
+def settings_probe() -> None:
+    console.print(json.dumps(ai_settings.probe_saved(), ensure_ascii=False, indent=2))
+
+
+app.add_typer(settings_app, name="settings")
+
+
+@app.command()
+def confirm_agent_plan(report_id: Annotated[str, typer.Option("--report-id", "-r")]) -> None:
+    """Confirm an agent sheet after replaying every tool observation."""
+    try:
+        row = confirm_agent(report_id)
+    except ReportNotFound:
+        _fail(f"未找到修订对照：{report_id}", 5)
+    except TamperError as exc:
+        _fail(f"复核失败：{exc}", 5)
+    console.print(f"已确认：{row['report_id']} 状态 {row['status']}")

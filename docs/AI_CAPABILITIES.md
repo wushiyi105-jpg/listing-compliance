@@ -34,3 +34,11 @@
 
 - 有：合成样例闭环（7 条目 / 阻断 4 / 等级 C / 20 门禁全过）、CLI 8 命令、Web 11 端点、SQLite 多版本、确认前摘要复核、CI 双版本 JUnit 与合成证据比对。
 - 未有：真实房源库接入、真实模型效果评估、生产发布审批流。
+
+## 阶段 C 工具与协议
+
+- 7 个只读工具：`listing_overview`、`listing_detail`、`item_detail`、`rule_detail`、`anchor_detail`、`source_lookup`、`description_detail`。
+- 每步只允许一个动作，最多 5 步；`final` 前必须至少两个不同工具成功。
+- 每个观察带 `observation_sha256`；计划与终稿分别计算 `plan_sha256`、`final_sha256`。
+- 确认时重算每个工具观察，内容或摘要不一致即拒绝；重跑 20 项门禁后才置 `confirmed`。
+- BYOK 配置存本机 SQLite，Key 掩码只回末四位，探活只发一次最小请求。
