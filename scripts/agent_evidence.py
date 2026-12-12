@@ -74,6 +74,7 @@ def main() -> None:
         "http_requests": record["agent_plan"]["http_requests"],
         "gate_checks": record["marks"]["checks_count"],
         "gate_passed": record["marks"]["passed"],
+        "gate_failed": record["marks"]["failed"],
         "plan_sha256": record["plan_sha256"],
         "final_sha256": record["final_sha256"],
         "plan_bytes": len(record["markdown"].encode("utf-8")),
