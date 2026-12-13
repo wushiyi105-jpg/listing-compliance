@@ -9,7 +9,7 @@ description = "房源合规：中介房源描述工具"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "小米 · 17612850106" }]
+authors = [{ name = "Alistair Monroe", email = "ValterRandy@outlook.com" }]
 dependencies = [
   "fastapi>=0.115,<1",
   "uvicorn>=0.30,<1",

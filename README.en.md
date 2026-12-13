@@ -41,4 +41,4 @@ Web: `GET /`, `POST /intake`, `POST /reports`, `GET /reports`, `GET /reports/{id
 
 ## Author
 
-Xiaomi · GitHub @wushiyi105-jpg · 17612850106
+Alistair Monroe · GitHub @wushiyi105-jpg · ValterRandy@outlook.com

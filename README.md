@@ -72,4 +72,4 @@ tests/          契约 + 规则 + 模型 + 门禁 + 流程
 
 ## 作者
 
-小米 · GitHub @wushiyi105-jpg · 17612850106
+Alistair Monroe · GitHub @wushiyi105-jpg · ValterRandy@outlook.com
