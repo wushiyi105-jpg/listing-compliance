@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "listing_compliance"
-version = "0.4.0"
+version = "0.4.1"
 description = "房源合规：中介房源描述工具"
 readme = "README.md"
 requires-python = ">=3.10"

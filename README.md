@@ -33,9 +33,10 @@ pip install -e ".[dev]"
 python -m listing_compliance intake --input examples/listing-compliance-case.json --out draft.json
 
 # 跑完整闭环：调运行时模型 → 20 项门禁 → 落库
-export LISTING_COMPLIANCE_MODEL_BASE_URL=http://127.0.0.1:8000/v1
-export LISTING_COMPLIANCE_MODEL_API_KEY=synthetic-key
-export LISTING_COMPLIANCE_MODEL_NAME=synthetic-model
+export LLM_BASE_URL=http://127.0.0.1:8000/v1
+export LLM_API_KEY=synthetic-key
+export LLM_MODEL=synthetic-model
+# 兼容旧变量：LISTING_COMPLIANCE_MODEL_BASE_URL / _API_KEY / _NAME
 python -m listing_compliance run --input examples/listing-compliance-case.json
 
 uvicorn listing_compliance.iface.web:app --reload
@@ -43,7 +44,9 @@ uvicorn listing_compliance.iface.web:app --reload
 
 - CLI 8 命令：`intake` / `run` / `show` / `export` / `revise` / `confirm` / `history` / `doctor`；输入无效退出码 2、模型问题 3、门禁或改稿被拒 4、找不到对象 5。
 - Web 11 端点：`GET /`、`POST /intake`、`POST /reports`、`GET /reports`、`GET /reports/{id}`、`GET /reports/{id}/page`、`GET /reports/{id}/sheet`、`POST /reports/{id}/edits`、`POST /reports/{id}/confirm`、`POST /sample`、`GET /healthz`。
-- 每次生成有 `report_id`（`LC-` 前缀）；改稿升版本，确认后再改直接拒绝；确认前重算成稿摘要，防篡改。
+- 每次生成有 `report_id`（`LC-` 前缀）；改稿升版本，确认后再改直接拒绝。
+- 落库保存原始 case、草稿、模型原稿、模型稿、门禁、计划、逐字段编辑日志与摘要；确认时从可信对象重建并逐工具重放，Web/CLI 共用同一验真。
+- BYOK 每次逐字段解析 `LLM_*` / 旧变量并回显来源；空 Key 不发 `Authorization`，清除只清应用 Key。
 
 ## 输入样例
 
